@@ -28,12 +28,12 @@ path="/usr/local/share/dict/wordlist"
 while getopts w:c:n:p: flag; do
 	case "$flag" in
 	"w")
-		wrdcount="$OPTARG" ;;
+		wrdcount=$OPTARG ;;
 	"c")
-		capcount="$OPTARG"
+		capcount=$OPTARG
 		smartc=0 ;;
 	"n")
-		numcount="$OPTARG"
+		numcount=$OPTARG
 		smartn=0 ;;
 	"p")
 		path="$OPTARG" ;;
@@ -43,17 +43,17 @@ while getopts w:c:n:p: flag; do
 done
 
 [ ! -f "$path" ] && usage
-[ "$wrdcount" -lt 3 ] && usage
+[ $wrdcount -lt 3 ] && usage
 
-pass=$(sort -R "$path" 2>/dev/null | head -n "$wrdcount" |
+pass=$(sort -R "$path" 2>/dev/null | head -n $wrdcount |
 	awk '{print $2}' | paste -s -d - -)
 
-[ "$smartc" -eq 1 ] && capcount=$(("$wrdcount" / 2))
-[ "$smartn" -eq 1 ] && numcount=$(("$wrdcount" / 2))
+[ $smartc -eq 1 ] && capcount=$(($wrdcount / 2))
+[ $smartn -eq 1 ] && numcount=$(($wrdcount / 2))
 
-escval=$(("$wrdcount" + 1))
+escval=$(($wrdcount + 1))
 
-while [ "$capcount" -gt 0 ]; do 
+while [ $capcount -gt 0 ]; do 
 
 	index="$(rand 1 $escval)"
 
@@ -66,20 +66,20 @@ while [ "$capcount" -gt 0 ]; do
 	    pass=$(echo $pass | sed -e "s/-${word}-/-${newword}-/" \
 	    -e "s/-${word}\$/-${newword}/" -e "s/^${word}-/${newword}-/")
 
-	capcount=$(("$capcount" - 1))
+	capcount=$(($capcount - 1))
 done
 
-while [ "$numcount" -gt 0 ]; do
+while [ $numcount -gt 0 ]; do
 
-	index="$(rand 1 $escval)"
-	num="$(rand 0 9)"
+	index=$(rand 1 $escval)
+	num=$(rand 0 9)
 
 	word=$(echo $pass | cut -d - -f $index)
 	[ $index -ne $escval ] && [ ! -z $(echo $word | grep -v "[0-9]") ] \
 	    && pass=$(echo $pass | sed -e "s/-${word}-/-${word}${num}-/" \
 	    -e "s/^${word}-/${word}${num}-/" -e "s/-${word}\$/-${word}${num}/")
 
-	numcount=$(("$numcount" - 1))
+	numcount=$(($numcount - 1))
 done
 
 echo $pass
